@@ -3,34 +3,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tetris</title>
+<title>Tetris — iPhone 17</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #0F172A; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: 'Segoe UI', sans-serif; color: #fff; }
-  h1 { font-size: 2rem; margin-bottom: 10px; color: #8B5CF6; }
-  .info { display: flex; gap: 30px; margin-bottom: 15px; font-size: 1.1rem; color: #94A3B8; }
+  body { background: #0F172A; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: 'Segoe UI', sans-serif; color: #fff; }
+
+  /* iPhone 17 frame */
+  .iphone {
+    position: relative;
+    width: 320px;
+    height: 680px;
+    background: #1a1a1a;
+    border-radius: 48px;
+    border: 3px solid #333;
+    box-shadow:
+      0 0 0 2px #111,
+      0 30px 80px rgba(0,0,0,0.6),
+      inset 0 0 0 2px #2a2a2a;
+    padding: 14px;
+    overflow: hidden;
+  }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 32px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 10;
+  }
+
+  /* Screen area */
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: #0F172A;
+    border-radius: 36px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  /* Status bar */
+  .status-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 42px 20px 6px 20px;
+    font-size: 12px;
+    color: #fff;
+    font-weight: 600;
+  }
+  .status-bar .time { font-size: 14px; }
+  .status-icons { display: flex; gap: 5px; align-items: center; font-size: 11px; }
+  .battery { width: 22px; height: 10px; border: 1.5px solid #fff; border-radius: 2px; position: relative; display: inline-block; }
+  .battery::after { content: ''; position: absolute; right: -4px; top: 2px; width: 2px; height: 4px; background: #fff; border-radius: 0 1px 1px 0; }
+  .battery-fill { position: absolute; left: 1px; top: 1px; width: 14px; height: 6px; background: #10B981; border-radius: 1px; }
+
+  /* Game content */
+  .game-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 4px 0;
+  }
+  h1 { font-size: 1.2rem; color: #8B5CF6; margin-bottom: 4px; }
+  .info { display: flex; gap: 16px; margin-bottom: 6px; font-size: 0.75rem; color: #94A3B8; }
   .info span { color: #F59E0B; font-weight: bold; }
-  canvas { border: 2px solid #1E293B; border-radius: 8px; }
-  #msg { margin-top: 15px; font-size: 1rem; color: #06B6D4; min-height: 1.5em; }
-  #controls { margin-top: 12px; display: grid; grid-template-columns: repeat(4,55px); gap: 6px; }
-  .btn { background: #334155; border: none; color: #CBD5E1; font-size: 1.3rem; border-radius: 8px; cursor: pointer; height: 50px; }
+  canvas { border-radius: 6px; }
+  #msg { margin-top: 4px; font-size: 0.7rem; color: #06B6D4; min-height: 1.2em; text-align: center; padding: 0 10px; }
+  #controls { margin-top: 6px; display: grid; grid-template-columns: repeat(4, 48px); gap: 5px; }
+  .btn { background: #334155; border: none; color: #CBD5E1; font-size: 1.1rem; border-radius: 10px; cursor: pointer; height: 42px; -webkit-tap-highlight-color: transparent; }
   .btn:active { background: #8B5CF6; color: #fff; }
+
+  /* Home indicator */
+  .home-indicator {
+    width: 120px;
+    height: 4px;
+    background: #666;
+    border-radius: 2px;
+    margin: 6px auto 4px auto;
+  }
+
+  /* Side buttons */
+  .btn-side { position: absolute; background: #2a2a2a; border-radius: 2px; }
+  .btn-power { right: -5px; top: 140px; width: 4px; height: 65px; }
+  .btn-vol-up { left: -5px; top: 120px; width: 4px; height: 35px; }
+  .btn-vol-down { left: -5px; top: 165px; width: 4px; height: 35px; }
+  .btn-silent { left: -5px; top: 90px; width: 4px; height: 18px; }
 </style>
 </head>
 <body>
-<h1>Tetris</h1>
-<div class="info"><div>Pontos: <span id="pts">0</span></div><div>Linhas: <span id="lines">0</span></div><div>Nível: <span id="lvl">1</span></div></div>
-<canvas id="c" width="250" height="500"></canvas>
-<div id="msg">Setas para mover · ↑ para rodar · Espaço para largar</div>
-<div id="controls">
-  <button class="btn" onclick="move(-1)">◄</button>
-  <button class="btn" onclick="rotate()">↻</button>
-  <button class="btn" onclick="hardDrop()">▼▼</button>
-  <button class="btn" onclick="move(1)">►</button>
+
+<div class="iphone">
+  <div class="dynamic-island"></div>
+  <div class="btn-side btn-power"></div>
+  <div class="btn-side btn-vol-up"></div>
+  <div class="btn-side btn-vol-down"></div>
+  <div class="btn-side btn-silent"></div>
+
+  <div class="screen">
+    <div class="status-bar">
+      <span class="time" id="clock">14:23</span>
+      <div class="status-icons">
+        <span>5G</span>
+        <span>WiFi</span>
+        <span class="battery"><span class="battery-fill"></span></span>
+      </div>
+    </div>
+
+    <div class="game-wrap">
+      <h1>Tetris</h1>
+      <div class="info">
+        <div>Pontos: <span id="pts">0</span></div>
+        <div>Linhas: <span id="lines">0</span></div>
+        <div>Nível: <span id="lvl">1</span></div>
+      </div>
+      <canvas id="c" width="210" height="420"></canvas>
+      <div id="msg">Setas / WASD para jogar · Espaço = drop</div>
+      <div id="controls">
+        <button class="btn" onclick="move(-1)">◄</button>
+        <button class="btn" onclick="rotate()">↻</button>
+        <button class="btn" onclick="hardDrop()">▼▼</button>
+        <button class="btn" onclick="move(1)">►</button>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
 </div>
+
 <script>
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+updateClock(); setInterval(updateClock, 10000);
+
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
-const COLS = 10, ROWS = 20, SZ = 25;
+const COLS = 10, ROWS = 20, SZ = 21;
 const COLORS = ['#06B6D4','#F59E0B','#8B5CF6','#10B981','#F43F5E','#3B82F6','#EC4899'];
 const SHAPES = [
   [[1,1,1,1]],
@@ -51,7 +172,7 @@ function newPiece() {
   piece = SHAPES[pi].map(r => [...r]);
   px = Math.floor((COLS - piece[0].length) / 2);
   py = 0;
-  if (collides(px, py, piece)) { gameOver = true; document.getElementById('msg').textContent = 'Game Over! Prime qualquer tecla para recomeçar'; }
+  if (collides(px, py, piece)) { gameOver = true; document.getElementById('msg').textContent = 'Game Over! Toca para recomeçar'; }
 }
 
 function collides(cx, cy, p) {
@@ -116,9 +237,7 @@ function tick() {
   draw();
 }
 
-function lock() {
-  merge(); clearLines(); newPiece(); draw();
-}
+function lock() { merge(); clearLines(); newPiece(); draw(); }
 
 function ghostY() {
   let gy = py;
@@ -127,21 +246,17 @@ function ghostY() {
 }
 
 function draw() {
-  ctx.fillStyle = '#1E293B'; ctx.fillRect(0, 0, 250, 500);
-  // grid lines
+  ctx.fillStyle = '#1E293B'; ctx.fillRect(0, 0, 210, 420);
   ctx.strokeStyle = '#263044'; ctx.lineWidth = 0.5;
-  for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r*SZ); ctx.lineTo(250, r*SZ); ctx.stroke(); }
-  for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c*SZ, 0); ctx.lineTo(c*SZ, 500); ctx.stroke(); }
-  // board
+  for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r*SZ); ctx.lineTo(210, r*SZ); ctx.stroke(); }
+  for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c*SZ, 0); ctx.lineTo(c*SZ, 420); ctx.stroke(); }
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++)
       if (board[r][c]) drawBlock(c, r, COLORS[board[r][c]-1], 1);
-  // ghost
   const gy = ghostY();
   for (let r = 0; r < piece.length; r++)
     for (let c = 0; c < piece[r].length; c++)
       if (piece[r][c]) drawBlock(px+c, gy+r, COLORS[pi], 0.2);
-  // piece
   for (let r = 0; r < piece.length; r++)
     for (let c = 0; c < piece[r].length; c++)
       if (piece[r][c]) drawBlock(px+c, py+r, COLORS[pi], 1);
@@ -150,10 +265,10 @@ function draw() {
 function drawBlock(x, y, color, alpha) {
   ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
-  ctx.beginPath(); ctx.roundRect(x*SZ+1, y*SZ+1, SZ-2, SZ-2, 4); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x*SZ+1, y*SZ+1, SZ-2, SZ-2, 3); ctx.fill();
   ctx.globalAlpha = 0.3;
   ctx.fillStyle = '#fff';
-  ctx.fillRect(x*SZ+2, y*SZ+2, SZ-4, 3);
+  ctx.fillRect(x*SZ+2, y*SZ+2, SZ-4, 2);
   ctx.globalAlpha = 1;
 }
 
@@ -162,7 +277,7 @@ function init() {
   document.getElementById('pts').textContent = '0';
   document.getElementById('lines').textContent = '0';
   document.getElementById('lvl').textContent = '1';
-  document.getElementById('msg').textContent = 'Setas para mover · ↑ para rodar · Espaço para largar';
+  document.getElementById('msg').textContent = 'Setas / WASD para jogar · Espaço = drop';
   newPiece();
   if (timer) clearInterval(timer);
   timer = setInterval(tick, drop);
