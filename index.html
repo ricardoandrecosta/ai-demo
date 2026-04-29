@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demos IA — Palestra Fafe 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0F172A; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif; color: #fff; padding: 20px; }
+  h1 { font-size: 2.4rem; color: #06B6D4; margin-bottom: 8px; text-align: center; }
+  .sub { color: #94A3B8; font-size: 1.1rem; margin-bottom: 40px; text-align: center; }
+  .sub strong { color: #8B5CF6; }
+  .cards { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .card { background: #1E293B; border-radius: 16px; padding: 40px 36px; width: 280px; text-align: center; text-decoration: none; color: #fff; transition: transform 0.2s, box-shadow 0.2s; border: 2px solid transparent; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+  .card.snake { border-color: #10B981; }
+  .card.tetris { border-color: #8B5CF6; }
+  .card .emoji { font-size: 3.5rem; margin-bottom: 16px; }
+  .card h2 { font-size: 1.5rem; margin-bottom: 8px; }
+  .card.snake h2 { color: #10B981; }
+  .card.tetris h2 { color: #8B5CF6; }
+  .card p { color: #94A3B8; font-size: 0.95rem; }
+  .footer { margin-top: 50px; color: #475569; font-size: 0.85rem; text-align: center; line-height: 1.6; }
+  .footer a { color: #06B6D4; text-decoration: none; }
+  .tag { display: inline-block; background: #06B6D4; color: #0F172A; font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="tag">GERADO POR IA EM 30 SEGUNDOS</div>
+  <h1>Demos ao vivo</h1>
+  <p class="sub">Palestra <strong>Da formação à inovação</strong> · Escola Secundária de Fafe</p>
+  <div class="cards">
+    <a href="snake.html" class="card snake">
+      <div class="emoji">🐍</div>
+      <h2>Snake</h2>
+      <p>O clássico jogo da cobra. Setas ou WASD para jogar.</p>
+    </a>
+    <a href="tetris.html" class="card tetris">
+      <div class="emoji">🧱</div>
+      <h2>Tetris</h2>
+      <p>Empilha blocos, limpa linhas. Setas + espaço para largar.</p>
+    </a>
+  </div>
+  <div class="footer">
+    Ricardo Costa · <a href="https://linkedin.com/in/rafcosta">linkedin.com/in/rafcosta</a> · <a href="https://loqr.io">loqr.io</a><br>
+    Estes jogos foram gerados por inteligência artificial em segundos — sem escrever uma linha de código.
+  </div>
+</body>
+</html>
