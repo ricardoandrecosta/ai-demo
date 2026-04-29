@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tetris</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0F172A; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: 'Segoe UI', sans-serif; color: #fff; }
+  h1 { font-size: 2rem; margin-bottom: 10px; color: #8B5CF6; }
+  .info { display: flex; gap: 30px; margin-bottom: 15px; font-size: 1.1rem; color: #94A3B8; }
+  .info span { color: #F59E0B; font-weight: bold; }
+  canvas { border: 2px solid #1E293B; border-radius: 8px; }
+  #msg { margin-top: 15px; font-size: 1rem; color: #06B6D4; min-height: 1.5em; }
+  #controls { margin-top: 12px; display: grid; grid-template-columns: repeat(4,55px); gap: 6px; }
+  .btn { background: #334155; border: none; color: #CBD5E1; font-size: 1.3rem; border-radius: 8px; cursor: pointer; height: 50px; }
+  .btn:active { background: #8B5CF6; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Tetris</h1>
+<div class="info"><div>Pontos: <span id="pts">0</span></div><div>Linhas: <span id="lines">0</span></div><div>Nível: <span id="lvl">1</span></div></div>
+<canvas id="c" width="250" height="500"></canvas>
+<div id="msg">Setas para mover · ↑ para rodar · Espaço para largar</div>
+<div id="controls">
+  <button class="btn" onclick="move(-1)">◄</button>
+  <button class="btn" onclick="rotate()">↻</button>
+  <button class="btn" onclick="hardDrop()">▼▼</button>
+  <button class="btn" onclick="move(1)">►</button>
+</div>
+<script>
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+const COLS = 10, ROWS = 20, SZ = 25;
+const COLORS = ['#06B6D4','#F59E0B','#8B5CF6','#10B981','#F43F5E','#3B82F6','#EC4899'];
+const SHAPES = [
+  [[1,1,1,1]],
+  [[1,0],[1,0],[1,1]],
+  [[0,1],[0,1],[1,1]],
+  [[1,1],[1,1]],
+  [[0,1,1],[1,1,0]],
+  [[1,1,0],[0,1,1]],
+  [[0,1,0],[1,1,1]]
+];
+
+let board, piece, px, py, pi, score, linesCleared, level, drop, gameOver, timer;
+
+function newBoard() { return Array.from({length:ROWS}, () => Array(COLS).fill(0)); }
+
+function newPiece() {
+  pi = Math.floor(Math.random()*SHAPES.length);
+  piece = SHAPES[pi].map(r => [...r]);
+  px = Math.floor((COLS - piece[0].length) / 2);
+  py = 0;
+  if (collides(px, py, piece)) { gameOver = true; document.getElementById('msg').textContent = 'Game Over! Prime qualquer tecla para recomeçar'; }
+}
+
+function collides(cx, cy, p) {
+  for (let r = 0; r < p.length; r++)
+    for (let c = 0; c < p[r].length; c++)
+      if (p[r][c] && (cy+r >= ROWS || cx+c < 0 || cx+c >= COLS || board[cy+r][cx+c]))
+        return true;
+  return false;
+}
+
+function merge() {
+  for (let r = 0; r < piece.length; r++)
+    for (let c = 0; c < piece[r].length; c++)
+      if (piece[r][c]) board[py+r][px+c] = pi + 1;
+}
+
+function clearLines() {
+  let cleared = 0;
+  for (let r = ROWS - 1; r >= 0; r--) {
+    if (board[r].every(v => v)) {
+      board.splice(r, 1);
+      board.unshift(Array(COLS).fill(0));
+      cleared++; r++;
+    }
+  }
+  if (cleared) {
+    const pts = [0, 100, 300, 500, 800];
+    score += (pts[cleared] || 800) * level;
+    linesCleared += cleared;
+    level = Math.floor(linesCleared / 10) + 1;
+    drop = Math.max(80, 500 - (level - 1) * 40);
+    document.getElementById('pts').textContent = score;
+    document.getElementById('lines').textContent = linesCleared;
+    document.getElementById('lvl').textContent = level;
+    clearInterval(timer); timer = setInterval(tick, drop);
+  }
+}
+
+function rotate() {
+  if (gameOver) return;
+  const rot = piece[0].map((_, c) => piece.map(r => r[c]).reverse());
+  if (!collides(px, py, rot)) piece = rot;
+  draw();
+}
+
+function move(d) {
+  if (gameOver) return;
+  if (!collides(px + d, py, piece)) px += d;
+  draw();
+}
+
+function hardDrop() {
+  if (gameOver) return;
+  while (!collides(px, py + 1, piece)) py++;
+  lock();
+}
+
+function tick() {
+  if (gameOver) return;
+  if (!collides(px, py + 1, piece)) { py++; }
+  else { lock(); }
+  draw();
+}
+
+function lock() {
+  merge(); clearLines(); newPiece(); draw();
+}
+
+function ghostY() {
+  let gy = py;
+  while (!collides(px, gy + 1, piece)) gy++;
+  return gy;
+}
+
+function draw() {
+  ctx.fillStyle = '#1E293B'; ctx.fillRect(0, 0, 250, 500);
+  // grid lines
+  ctx.strokeStyle = '#263044'; ctx.lineWidth = 0.5;
+  for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r*SZ); ctx.lineTo(250, r*SZ); ctx.stroke(); }
+  for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c*SZ, 0); ctx.lineTo(c*SZ, 500); ctx.stroke(); }
+  // board
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++)
+      if (board[r][c]) drawBlock(c, r, COLORS[board[r][c]-1], 1);
+  // ghost
+  const gy = ghostY();
+  for (let r = 0; r < piece.length; r++)
+    for (let c = 0; c < piece[r].length; c++)
+      if (piece[r][c]) drawBlock(px+c, gy+r, COLORS[pi], 0.2);
+  // piece
+  for (let r = 0; r < piece.length; r++)
+    for (let c = 0; c < piece[r].length; c++)
+      if (piece[r][c]) drawBlock(px+c, py+r, COLORS[pi], 1);
+}
+
+function drawBlock(x, y, color, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(x*SZ+1, y*SZ+1, SZ-2, SZ-2, 4); ctx.fill();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x*SZ+2, y*SZ+2, SZ-4, 3);
+  ctx.globalAlpha = 1;
+}
+
+function init() {
+  board = newBoard(); score = 0; linesCleared = 0; level = 1; drop = 500; gameOver = false;
+  document.getElementById('pts').textContent = '0';
+  document.getElementById('lines').textContent = '0';
+  document.getElementById('lvl').textContent = '1';
+  document.getElementById('msg').textContent = 'Setas para mover · ↑ para rodar · Espaço para largar';
+  newPiece();
+  if (timer) clearInterval(timer);
+  timer = setInterval(tick, drop);
+  draw();
+}
+
+document.addEventListener('keydown', e => {
+  if (gameOver) { init(); return; }
+  switch(e.key) {
+    case 'ArrowLeft': case 'a': move(-1); break;
+    case 'ArrowRight': case 'd': move(1); break;
+    case 'ArrowDown': case 's': if (!collides(px,py+1,piece)) py++; draw(); break;
+    case 'ArrowUp': case 'w': rotate(); break;
+    case ' ': hardDrop(); break;
+  }
+  e.preventDefault();
+});
+
+init();
+</script>
+</body>
+</html>
